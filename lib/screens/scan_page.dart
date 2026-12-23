@@ -129,10 +129,58 @@ class _ScanPageState extends State<ScanPage> {
     );
   }
 
+  /// Tampil bila kamera gagal menyala: jelaskan penyebab & beri jalan keluar.
+  Widget _cameraError(MobileScannerException error) {
+    final code = error.errorCode;
+    final String judul;
+    final String saran;
+    switch (code) {
+      case MobileScannerErrorCode.permissionDenied:
+        judul = 'Izin kamera ditolak';
+        saran = 'Buka Pengaturan HP > Aplikasi > TAPAK FST > Izin > Kamera, '
+            'lalu pilih "Izinkan". Setelah itu buka ulang aplikasi.';
+        break;
+      case MobileScannerErrorCode.unsupported:
+        judul = 'Kamera tidak didukung di perangkat ini';
+        saran = 'Gunakan tombol "Input kode manual" di bawah.';
+        break;
+      default:
+        judul = 'Kamera gagal dinyalakan';
+        saran = 'Tutup aplikasi lain yang memakai kamera, lalu buka ulang '
+            'aplikasi. Sementara itu, gunakan "Input kode manual".';
+    }
+    final detail = error.errorDetails?.message;
+    return Container(
+      color: Colors.black,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.fromLTRB(28, 120, 28, 100),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const Icon(Icons.no_photography_outlined,
+            color: Colors.white70, size: 56),
+        const SizedBox(height: 14),
+        Text(judul,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Text(saran,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70)),
+        const SizedBox(height: 14),
+        Text('Kode galat: ${code.name}${detail == null ? '' : '\n$detail'}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white38, fontSize: 12)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(fit: StackFit.expand, children: [
-      MobileScanner(onDetect: _onDetect),
+      MobileScanner(
+        onDetect: _onDetect,
+        errorBuilder: (context, error, child) => _cameraError(error),
+      ),
       Center(
         child: SizedBox(
           width: 250,
