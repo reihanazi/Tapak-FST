@@ -179,7 +179,7 @@ class _ScanPageState extends State<ScanPage> {
     return Stack(fit: StackFit.expand, children: [
       MobileScanner(
         onDetect: _onDetect,
-        errorBuilder: (context, error, child) => _cameraError(error),
+        errorBuilder: (context, error) => _cameraError(error),
       ),
       Center(
         child: SizedBox(
